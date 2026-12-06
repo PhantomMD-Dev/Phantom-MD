@@ -1,0 +1,39 @@
+{
+  "name": "phantom-md",
+  "description": "Phantom-MD WhatsApp bot with session ID authentication.",
+  "keywords": [
+    "whatsapp",
+    "bot",
+    "phantom-md",
+    "baileys",
+    "session"
+  ],
+  "repository": "https://github.com/PhantomMD-Dev/Phantom-MD.git",
+  "scripts": {
+    "start": "npm start"
+  },
+  "env": {
+    "SESSION_ID": {
+      "description": "Paste your complete Phantom-MD session ID exactly as generated. Your session ID must start with PHANTOM-MD:",
+      "value": "",
+      "required": false
+    }
+  },
+  "formation": {
+    "web": {
+      "quantity": 1,
+      "size": "basic"
+    }
+  },
+  "buildpacks": [
+    {
+      "url": "heroku/nodejs"
+    },
+    {
+      "url": "https://github.com/jonathanong/heroku-buildpack-ffmpeg-latest.git"
+    },
+    {
+      "url": "https://github.com/clhuang/heroku-buildpack-webp-binaries.git"
+    }
+  ]
+}
