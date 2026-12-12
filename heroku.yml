@@ -1,0 +1,10 @@
+setup:
+  config:
+    NODE_ENV: production
+
+build:
+  docker:
+    worker: Dockerfile
+
+run:
+  worker: node --no-warnings --experimental-global-webcrypto index.js 

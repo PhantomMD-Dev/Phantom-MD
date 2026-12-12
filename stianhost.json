@@ -1,0 +1,19 @@
+{
+  "name": "PHANTOM-MD",
+  "description": "A WhatsApp automation bot powered by Baileys, featuring media tools, group management, utility commands and automated greetings.",
+  "platform": "whatsapp",
+  "runtime": "node",
+  "version": "1.0.0",
+  "install": "npm install",
+  "start": "node index.js",
+  "memory_limit": "512MB",
+  "web": false,
+  "visibility": "public",
+  "env": {
+    "SESSION_ID": {
+      "description": "Your PHANTOM-MD WhatsApp session ID.",
+      "required": true,
+      "type": "string"
+    }
+  }
+}
