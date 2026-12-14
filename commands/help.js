@@ -266,4 +266,75 @@ Join our channel for updates:\n${channelLink || 'https://whatsapp.com/channel/00
     }
 }
 
+
+// Compact menu preview. The full command list is opened only after the
+// user taps the MAIN MENU button.
+async function menuCommand(sock, chatId, message) {
+    const uptimeSeconds = Math.floor(process.uptime());
+    const days = Math.floor(uptimeSeconds / 86400);
+    const hours = Math.floor((uptimeSeconds % 86400) / 3600);
+    const minutes = Math.floor((uptimeSeconds % 3600) / 60);
+    const seconds = uptimeSeconds % 60;
+    const uptime = `${days}d ${hours}h ${minutes}m ${seconds}s`;
+    const commandDir = path.join(__dirname);
+    const commandCount = fs.readdirSync(commandDir)
+        .filter(file => file.endsWith('.js')).length;
+    const timestamp = Number(message?.messageTimestamp || 0);
+    const ping = timestamp > 0
+        ? `${Math.max(0, Date.now() - timestamp * 1000)} ms`
+        : 'N/A';
+    const now = new Date();
+    const date = now.toLocaleDateString('en-GB', {
+        day: '2-digit', month: 'short', year: 'numeric'
+    });
+    const time = now.toLocaleTimeString('en-GB', {
+        hour: '2-digit', minute: '2-digit', second: '2-digit'
+    });
+
+    const caption = `
+꧁༺ *PHANTOM-MD* ༻꧂
+
+👑 Owner: *${settings.botOwner || 'Elvis'}*
+📅 Date: *${date}*
+🕒 Time: *${time}*
+
+⚡ Ping: *${ping}*
+⏱️ Uptime: *${uptime}*
+📦 Version: *${settings.version || '1.0.0'}*
+🧩 Commands: *${commandCount}*
+
+_Tap below to explore all commands._`;
+
+    const imagePath = path.join(__dirname, '../assets/bot_image.png');
+    const messageContent = {
+        caption,
+        buttons: [{
+            buttonId: '.phantom_main_menu',
+            buttonText: { displayText: 'MAIN MENU' },
+            type: 1
+        }],
+        headerType: 4,
+        contextInfo: {
+            forwardingScore: 1,
+            isForwarded: true,
+            forwardedNewsletterMessageInfo: {
+                newsletterJid: '120363432540825616@newsletter',
+                newsletterName: 'Phantom-MD',
+                serverMessageId: -1
+            }
+        }
+    };
+
+    if (fs.existsSync(imagePath)) {
+        messageContent.image = fs.readFileSync(imagePath);
+    } else {
+        messageContent.text = caption;
+        delete messageContent.caption;
+        delete messageContent.headerType;
+    }
+
+    await sock.sendMessage(chatId, messageContent, { quoted: message });
+}
+
 module.exports = helpCommand;
+module.exports.menuCommand = menuCommand;
