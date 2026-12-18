@@ -123,6 +123,8 @@ async function startXeonBotInc() {
     const originalSendMessage = XeonBotInc.sendMessage.bind(XeonBotInc);
     XeonBotInc.sendMessage = (jid, content, options) =>
         originalSendMessage(jid, stylePhantomMessage(content), options);
+    // Apply outbound pacing after message styling so every bot feature shares one limiter.
+    require('./lib/antiSpam').wrapSendMessage(XeonBotInc);
 
     store.bind(XeonBotInc.ev)
 

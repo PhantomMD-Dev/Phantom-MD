@@ -143,6 +143,8 @@ const { reminiCommand } = require('./commands/remini');
 const { igsCommand } = require('./commands/igs');
 const { anticallCommand, readState: readAnticallState } = require('./commands/anticall');
 const { pmblockerCommand, readState: readPmBlockerState } = require('./commands/pmblocker');
+const antiSpamCommand = require('./commands/antispam');
+const { isIncomingFlood } = require('./lib/antiSpam');
 const settingsCommand = require('./commands/settings');
 const soraCommand = require('./commands/sora');
 
@@ -227,6 +229,9 @@ async function handleMessages(sock, messageUpdate, printLog) {
         const isOwnerOrSudo = isBotOwner || senderIsSudo;
         if (!isPublic && !isBotOwner) return;
 
+        // Ignore excessive group floods before command/chatbot processing.
+        if (!message.key.fromMe && !isOwnerOrSudo && isIncomingFlood(chatId, senderId)) return;
+
         // Check if user is banned (skip ban check for unban command)
         if (isBanned(senderId) && !userMessage.startsWith('.unban')) {
             // Only respond occasionally to avoid spam
@@ -306,7 +311,7 @@ async function handleMessages(sock, messageUpdate, printLog) {
         const isAdminCommand = adminCommands.some(cmd => userMessage.startsWith(cmd));
 
         // List of owner commands
-        const ownerCommands = ['.mode', '.autostatus', '.savestatus', '.savstatus', '.savesm', '.savest', '.antidelete', '.cleartmp', '.setpp', '.clearsession', '.areact', '.autoreact', '.autotyping', '.autoread', '.pmblocker'];
+        const ownerCommands = ['.mode', '.autostatus', '.savestatus', '.savstatus', '.savesm', '.savest', '.antidelete', '.cleartmp', '.setpp', '.clearsession', '.areact', '.autoreact', '.autotyping', '.autoread', '.pmblocker', '.antispam'];
         const isOwnerCommand = ownerCommands.some(cmd => userMessage.startsWith(cmd));
 
         let isSenderAdmin = false;
@@ -521,6 +526,9 @@ async function handleMessages(sock, messageUpdate, printLog) {
                 const messageText = rawText.slice(4).trim();  // use rawText here, not userMessage
                 const replyMessage = message.message?.extendedTextMessage?.contextInfo?.quotedMessage || null;
                 await tagCommand(sock, chatId, senderId, messageText, replyMessage, message);
+                break;
+            case userMessage.startsWith('.antispam'):
+                await antiSpamCommand(sock, chatId, message, userMessage.slice('.antispam'.length));
                 break;
             case userMessage.startsWith('.antilink'):
                 if (!isGroup) {
